@@ -142,28 +142,37 @@ The theme uses WacOS to generate icons using your installed SF Pro fonts.
 
 Install the [YASB 3.0 Dev Release](https://github.com/amnweb/yasb/releases/tag/dev) and launch it once.
 
-#### Step 4: Install the theme
+#### Step 4: Apply the theme
 
-Paste the following into PowerShell.
+Download **`yasb-goldengate-v42.zip`** and place it in your Windows Downloads folder.
 
-This backs up your existing configuration, downloads the theme, installs it, generates the icons and reloads YASB.
+Open PowerShell and paste the following command:
 
 ```powershell
 $yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { "$HOME\.config\yasb" }
-$zip = "$env:TEMP\yasb3-macos-theme.zip"
+$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v42*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
+
+if (-not $zip) {
+    throw "yasb-goldengate-v42.zip was not found in your Downloads folder."
+}
 
 if (Test-Path $yasb) {
     Copy-Item $yasb "$yasb-backup-$(Get-Date -Format yyyyMMdd-HHmmss)" -Recurse
 }
 
-Invoke-WebRequest "https://github.com/playr0264/Ultimate-macOS-setup-for-Windows/raw/main/yasb3-macos-theme.zip" -OutFile $zip -UseBasicParsing
-
-Expand-Archive $zip -DestinationPath $yasb -Force
+Expand-Archive -LiteralPath $zip.FullName -DestinationPath $yasb -Force
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$yasb\widgets\icons.ps1"
 
 yasbc reload
 ```
+
+The command automatically:
+
+1. Creates a timestamped backup of your existing YASB configuration.
+2. Extracts `yasb-goldengate-v42.zip` into your YASB configuration directory.
+3. Runs the icon generation script.
+4. Reloads YASB.
 
 You should see `Iconen gemaakt.` (Dutch for "icons created").
 
