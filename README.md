@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/d6bc5479-b0de-4b36-8532-399fc01374a4
 
 ![Showcase-6](Showcase-6.png).
 
-## YASB 3.0 Theme (macOS Golden Gate) v114
+## YASB 3.0 Theme (macOS Golden Gate) v115
 
 A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center and a System Settings window.
 
@@ -160,7 +160,7 @@ Changes apply immediately. They are stored in `widgets\settings.ini` and `widget
 1. Download **SF Pro** from [Apple Developer](https://developer.apple.com/fonts/).
 2. Open the downloaded `.dmg` using [7-Zip](https://www.7-zip.org/).
 3. Open the files inside (`.pkg`, then `Payload`) until you reach the font files.
-4. Select the font files, right-click and choose **Install for all users**.
+4. Select the font files, right-click and choose **Install for all users**. Make sure `SF-Pro.ttf` is one of them: the icon script looks for that exact file, so the separate `SF-Pro-Display` `.otf` files are not enough.
 
 #### Step 2: Install YASB 3.0
 
@@ -168,16 +168,16 @@ Install the [YASB 3.0 Dev Release](https://github.com/amnweb/yasb/releases/tag/d
 
 #### Step 3: Apply the theme
 
-Download **`yasb-goldengate-v114.zip`** and place it in your Windows Downloads folder.
+Download [**`yasb-goldengate-v115.zip`**](yasb-goldengate-v115.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
 
 Open PowerShell and paste the following command:
 
 ```powershell
 $yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { "$HOME\.config\yasb" }
-$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v114*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
+$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v115*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
 
 if (-not $zip) {
-    throw "yasb-goldengate-v114.zip was not found in your Downloads folder."
+    throw "yasb-goldengate-v115.zip was not found in your Downloads folder."
 }
 
 if (Test-Path $yasb) {
@@ -194,7 +194,7 @@ yasbc reload
 The command automatically:
 
 1. Creates a timestamped backup of your existing YASB configuration.
-2. Extracts `yasb-goldengate-v114.zip` into your YASB configuration directory.
+2. Extracts `yasb-goldengate-v115.zip` into your YASB configuration directory.
 3. Runs the icon generation script, which uses your installed SF Pro and the character codes in `widgets\symbols.txt`.
 4. Reloads YASB.
 
@@ -233,6 +233,7 @@ The theme runs PowerShell scripts with `-ExecutionPolicy Bypass`.
 
 | Problem | Solution |
 |---|---|
+| `SF-Pro.ttf was not found` | Install `SF-Pro.ttf` (see Step 1), then run `widgets\icons.ps1` again. |
 | Icons are missing | Check that SF Pro is installed for all users (or your own user), then run `widgets\icons.ps1` again. |
 | Wi-Fi list is empty | Enable location services under Windows Settings > Privacy & security > Location. |
 | No notifications | Turn on notification access in Windows privacy settings. |
