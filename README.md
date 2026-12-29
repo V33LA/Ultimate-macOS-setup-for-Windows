@@ -2,6 +2,9 @@
 
 A collection of Windhawk mods, YASB configurations and other tools that transform Windows into a macOS-inspired experience!
 
+## Showcase
+https://github.com/user-attachments/assets/d6bc5479-b0de-4b36-8532-399fc01374a4
+
 ## YASB 3.0 Theme (macOS Golden Gate) v114
 
 A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center and a System Settings window.
