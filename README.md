@@ -2,7 +2,7 @@
 
 A collection of Windhawk mods, YASB configurations and other tools that transform Windows into a macOS-inspired experience!
 
-## YASB 3.0 Theme (macOS Golden Gate) v113
+## YASB 3.0 Theme (macOS Golden Gate) v114
 
 A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center and a System Settings window.
 
@@ -147,28 +147,22 @@ Changes apply immediately. They are stored in `widgets\settings.ini` and `widget
 3. Open the files inside (`.pkg`, then `Payload`) until you reach the font files.
 4. Select the font files, right-click and choose **Install for all users**.
 
-#### Step 2: Install WacOS
-
-Install [WacOS](https://github.com/renzyxreal/WacOS) by renzyxx and launch it at least once.
-
-The theme uses WacOS' symbol list to generate icons from your installed SF Pro font.
-
-#### Step 3: Install YASB 3.0
+#### Step 2: Install YASB 3.0
 
 Install the [YASB 3.0 Dev Release](https://github.com/amnweb/yasb/releases/tag/dev) and launch it once.
 
-#### Step 4: Apply the theme
+#### Step 3: Apply the theme
 
-Download **`yasb-goldengate-v113.zip`** and place it in your Windows Downloads folder.
+Download **`yasb-goldengate-v114.zip`** and place it in your Windows Downloads folder.
 
 Open PowerShell and paste the following command:
 
 ```powershell
 $yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { "$HOME\.config\yasb" }
-$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v113*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
+$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v114*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
 
 if (-not $zip) {
-    throw "yasb-goldengate-v113.zip was not found in your Downloads folder."
+    throw "yasb-goldengate-v114.zip was not found in your Downloads folder."
 }
 
 if (Test-Path $yasb) {
@@ -185,13 +179,13 @@ yasbc reload
 The command automatically:
 
 1. Creates a timestamped backup of your existing YASB configuration.
-2. Extracts `yasb-goldengate-v113.zip` into your YASB configuration directory.
-3. Runs the icon generation script.
+2. Extracts `yasb-goldengate-v114.zip` into your YASB configuration directory.
+3. Runs the icon generation script, which uses your installed SF Pro and the character codes in `widgets\symbols.txt`.
 4. Reloads YASB.
 
 You should see `Iconen gemaakt.` (Dutch for "icons created").
 
-#### Step 5: Configure your weather location
+#### Step 4: Configure your weather location
 
 The default weather location is **Tokyo**. Change it in the Setup Wizard or under **Settings > Weather**.
 
@@ -224,7 +218,7 @@ The theme runs PowerShell scripts with `-ExecutionPolicy Bypass`.
 
 | Problem | Solution |
 |---|---|
-| Icons are missing | Check that SF Pro is installed and WacOS has been started at least once. Run `icons.ps1` again. |
+| Icons are missing | Check that SF Pro is installed for all users (or your own user), then run `widgets\icons.ps1` again. |
 | Wi-Fi list is empty | Enable location services under Windows Settings > Privacy & security > Location. |
 | No notifications | Turn on notification access in Windows privacy settings. |
 | The bar does not show | Run `yasbc start`, then check `yasbc log`. |
