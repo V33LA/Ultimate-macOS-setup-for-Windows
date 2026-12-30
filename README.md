@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/d6bc5479-b0de-4b36-8532-399fc01374a4
 
 ![Showcase 6](Showcase-6.png)
 
-## YASB 3.0 Theme (macOS Golden Gate) v144
+## YASB 3.0 Theme (macOS Golden Gate) v160
 
 A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center with widgets and a System Settings window.
 
@@ -31,6 +31,8 @@ Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag
 - [Dynamic Island](#dynamic-island)
 - [Control Center](#control-center)
 - [Notification Center](#notification-center)
+- [Desktop Widgets](#desktop-widgets)
+- [Clipboard Clothesline](#clipboard-clothesline)
 - [Setup Wizard & System Settings](#setup-wizard--system-settings)
 - [Installation](#installation)
 - [How to use](#how-to-use)
@@ -53,13 +55,19 @@ Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag
 - **Glass surfaces and spring animations**, with adjustable transparency, style and speed.
 - **SF Pro typography** and SF Symbols generated from your own font.
 
-### What's new compared with the v115 README
+### Features in the v160 package that were not documented in the previous README
 
 - **Widgets in Notification Center:** Calendar, Weather, Clock, Battery, Now Playing, Notes and Year Progress. Add, remove, resize and drag them with **Edit Widgets**.
 - **Privacy dot in the island:** see the camera or microphone dot next to your music.
 - **Timer controls:** pause, resume, add 5 minutes or stop a running timer.
 - **Wi-Fi panel:** enter a password and join a new network without opening Windows Settings.
 - **Bluetooth panel:** battery level per device, when the device reports it.
+- **Desktop widgets:** place Calendar, Weather, Clock, Battery, Now Playing, Notes and Year Progress widgets directly on the Windows desktop.
+- **Clipboard Clothesline:** copied text and pictures can appear as pinned items in the Dynamic Island; click an item to copy it again, or clear individual/all items.
+- **Expanded System Settings:** dedicated Network, VPN, Accessibility, Desktop & Dock and Siri sections, plus Windows settings controls for startup apps, updates, storage, date/time, language/region, notifications, search, sharing, multitasking and lock screen.
+- **Desktop widget management:** pin a widget from the Notification Center widget editor, then right-click a desktop widget to enter edit mode and move, resize or remove it.
+- **More wallpaper controls:** choose whether a wallpaper click sets the desktop, day or night image, and enable automatic day/night switching.
+- **More Dynamic Island preferences:** configure the Clipboard Clothesline, second pill, new-song previews and volume/brightness pop-ups, including size and duration.
 - **Click outside to close:** menus, Control Center and Notification Center close when you click elsewhere.
 - **Menu keyboard support:** use the left and right arrow keys to move between menus.
 
@@ -182,6 +190,41 @@ Layout presets: **Compact**, **Standard** and **Media**.
 
 Click **Edit Widgets** to add widgets, remove them, change their size or drag them to another place. Weather works in Celsius or Fahrenheit.
 
+### Desktop Widgets
+
+v160 adds a separate set of widgets that stay on the Windows desktop rather than only appearing inside Notification Center.
+
+Available desktop widgets:
+
+| Widget | Sizes | Shows |
+|---|---|---|
+| Calendar | Small, medium, large | Calendar/month view |
+| Weather | Small, medium, large | Current weather and forecast |
+| Clock | Small, medium | Clock |
+| Battery | Small, medium | Battery status |
+| Now Playing | Small, medium | Current track and playback controls |
+| Notes | Small, medium, large | Your saved note |
+| Year Progress | Small, medium | Progress through the current year |
+
+**Add a desktop widget:** open Notification Center, select **Edit Widgets**, and click the small arrow/pin control on the widget you want on the desktop.
+
+**Manage desktop widgets:** right-click a desktop widget to enter edit mode. Drag it to move it; use its on-widget controls to resize or remove it. Desktop widget placement is stored separately from the Notification Center widget layout.
+
+Desktop widgets use the same city and temperature-unit preferences as the Weather widget.
+
+### Clipboard Clothesline
+
+The Dynamic Island can show a **Clipboard Clothesline** containing recently copied text and pictures.
+
+- Copy text or an image to add it to the clothesline.
+- Click a pinned item to copy it again.
+- Hover over an item and use its **✕** control to remove it.
+- Use **Clear** to remove all clothesline items.
+- Use **Files** to switch back to the file shelf.
+- Enable or disable the feature under **System Settings > Dynamic Island > Clipboard Clothesline**.
+
+This is separate from the Windows clipboard history panel (Win+V).
+
 ### Setup Wizard & System Settings
 
 The **Setup Wizard** opens on first run, and once again after updating to a newer theme version. Its pages are General, Notch, Activities, Menu Bar, Control Center and Weather.
@@ -204,6 +247,13 @@ The **Setup Wizard** opens on first run, and once again after updating to a newe
 | Sound | Volume, mute and output device. |
 | Focus | Do Not Disturb. |
 | Weather | City, temperature unit, widgets. |
+| Network | Wi-Fi/Ethernet connection details and shortcuts to Windows network settings. |
+| VPN | Shortcut to Windows VPN settings. |
+| Accessibility | Transparency effects, scroll bars and accessibility settings. |
+| Desktop & Dock | Shortcuts for taskbar and multitasking settings. |
+| Siri | Toggle the Siri-style search icon and open Windows Search settings. |
+
+The General settings page also links to Windows Update, About This PC, Storage, Date & Time, Language & Region and Login Items. Other Windows-related pages expose controls for startup apps, notification permissions, SafeSearch, search history, Nearby Sharing, display projection, lock-screen options and power timeouts where supported by Windows.
 
 Changes apply immediately. They are stored in `widgets\settings.ini` and `widgets\order.ini`, which are not part of the zip, so updating keeps them.
 
@@ -224,37 +274,44 @@ Install the [YASB 3.0 Dev Release](https://github.com/amnweb/yasb/releases/tag/d
 
 #### Step 3: Apply the theme
 
-Download [**`yasb-goldengate-v144.zip`**](yasb-goldengate-v144.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
+Download [**`yasb-goldengate-v160.zip`**](yasb-goldengate-v160.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
 
 Open PowerShell and paste the following command:
 
 ```powershell
 $yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { Join-Path $HOME ".config\yasb" }
-$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v145*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
+$zip = Join-Path $HOME "Downloads\yasb-goldengate-v160.zip"
 
-if (-not $zip) {
-    throw "yasb-goldengate-v145.zip was not found in your Downloads folder."
+if (-not (Test-Path $zip)) {
+    throw "yasb-goldengate-v160.zip was not found in your Downloads folder."
 }
+
+yasbc stop
 
 if (Test-Path $yasb) {
     Copy-Item $yasb "$yasb-backup-$(Get-Date -Format yyyyMMdd-HHmmss)" -Recurse
 }
 
-Expand-Archive -LiteralPath $zip.FullName -DestinationPath $yasb -Force
+Expand-Archive -LiteralPath $zip -DestinationPath $yasb -Force
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "$yasb\widgets\icons.ps1"
 
-yasbc reload
+yasbc start
 ```
 
 The command automatically:
 
-1. Creates a timestamped backup of your existing YASB configuration.
-2. Extracts `yasb-goldengate-v144.zip` into your YASB configuration directory.
-3. Runs the icon generation script, which uses your installed SF Pro and the character codes in `widgets\symbols.txt`.
-4. Reloads YASB.
+1. Uses `YASB_CONFIG_HOME` when it is set; otherwise, it uses the default `"$HOME\.config\yasb"` configuration folder.
+2. Checks that `yasb-goldengate-v160.zip` exists in your Downloads folder before changing your configuration.
+3. Stops YASB.
+4. Creates a timestamped backup of your existing YASB configuration folder, next to the original folder.
+5. Extracts `yasb-goldengate-v160.zip` into your YASB configuration folder and overwrites matching files.
+6. Runs the icon generation script with PowerShell's profile loading disabled. The script uses your installed SF Pro font and `widgets\symbols.txt`.
+7. Starts YASB again.
 
-You should see `Iconen gemaakt.` (Dutch for "icons created").
+You should see `Iconen gemaakt.` (Dutch for "icons created") from the icon script.
+
+If you need to restore the previous configuration, see [Go back to your old configuration](#go-back-to-your-old-configuration).
 
 #### Step 4: Configure your weather location
 
@@ -289,6 +346,14 @@ The theme runs PowerShell scripts with `-ExecutionPolicy Bypass`.
 | `clickaway.ps1` | Uses a mouse hook to notice clicks outside YASB, so menus can close. |
 | `mediawatch.ps1` | Reads the current media session from Windows and saves album art in `%TEMP%`. |
 | `wallpaper.ps1`, `wallpapers.ps1` | Check how light the wallpaper is, list wallpapers and set the one you pick. |
+| `system.ps1` | Supplies data for the theme's Windows settings pages and applies supported Windows settings changes (registry, power settings, VPN and display projection). |
+| `account.ps1` | Reads the signed-in Windows account name and account picture for the theme's Settings window. |
+| `clip.ps1` | Restores an image from the Clipboard Clothesline to the Windows clipboard. |
+| `reload.ps1` | Reloads YASB through `yasbc`, with a named-pipe fallback if `yasbc` is not on PATH. |
+| `system.ps1` | Supplies data for the theme's Windows settings pages and applies supported Windows settings changes (registry, power settings, VPN and display projection). |
+| `account.ps1` | Reads the signed-in Windows account name and account picture for the theme's Settings window. |
+| `clip.ps1` | Restores an image from the Clipboard Clothesline to the Windows clipboard. |
+| `reload.ps1` | Reloads YASB through `yasbc`, with a named-pipe fallback if `yasbc` is not on PATH. |
 | `MacMenu\*.ps1` | Read app menus, recent files and PC information, and send shortcuts to windows. |
 | `meet.ps1` | Optional diagnostic that does not run by itself. When started by hand, it logs YASB's resource use to `yasb-meting.csv` on your desktop. |
 
