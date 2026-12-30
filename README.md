@@ -9,31 +9,59 @@ https://github.com/user-attachments/assets/d6bc5479-b0de-4b36-8532-399fc01374a4
 
 ![Showcase 2](Showcase-2.png)
 
-![Showcase-3](Showcase-3.png).
+![Showcase 3](Showcase-3.png)
 
-![Showcase-4](Showcase-4.png).
+![Showcase 4](Showcase-4.png)
 
-![Showcase-5](Showcase-5.png).
+![Showcase 5](Showcase-5.png)
 
-![Showcase-6](Showcase-6.png).
+![Showcase 6](Showcase-6.png)
 
-## YASB 3.0 Theme (macOS Golden Gate) v115
+## YASB 3.0 Theme (macOS Golden Gate) v144
 
-A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center and a System Settings window.
+A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center with widgets and a System Settings window.
 
 Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag/dev)). This theme is not compatible with YASB 2.
 
+### Contents
+
+- [Features](#features)
+- [What's new compared with the v115 README](#whats-new-compared-with-the-v115-readme)
+- [Menu Bar](#menu-bar)
+- [Dynamic Island](#dynamic-island)
+- [Control Center](#control-center)
+- [Notification Center](#notification-center)
+- [Setup Wizard & System Settings](#setup-wizard--system-settings)
+- [Installation](#installation)
+- [How to use](#how-to-use)
+- [Privacy and background scripts](#privacy-and-background-scripts)
+- [Troubleshooting](#troubleshooting)
+- [Go back to your old configuration](#go-back-to-your-old-configuration)
+- [Windhawk Mods](#windhawk-mods)
+
 ### Features
 
-- **App menu bar** with an Apple menu, menus for the active app and Finder-style menus.
+- **App menu bar** with an Apple menu, menus for the active app, Finder-style menus and a searchable Help menu.
+- **About This Mac** window with your PC's model, processor, memory, disk space and Windows version.
 - **Status icons** with their own drop-down menus, pinnable controls and tray apps.
 - **Focus timer** in the menu bar.
 - **Dynamic Island** with music controls, alerts, notifications and a file shelf.
 - **Control Center** with resizable and rearrangeable tiles.
-- **Notification Center** with grouped notifications, calendar and weather.
+- **Notification Center** with grouped notifications and editable widgets.
 - **Setup Wizard** and a searchable **System Settings** window.
 - **Light and dark mode** that follows Windows, with dark menu bar text on light wallpapers.
+- **Glass surfaces and spring animations**, with adjustable transparency, style and speed.
 - **SF Pro typography** and SF Symbols generated from your own font.
+
+### What's new compared with the v115 README
+
+- **Widgets in Notification Center:** Calendar, Weather, Clock, Battery, Now Playing, Notes and Year Progress. Add, remove, resize and drag them with **Edit Widgets**.
+- **Privacy dot in the island:** see the camera or microphone dot next to your music.
+- **Timer controls:** pause, resume, add 5 minutes or stop a running timer.
+- **Wi-Fi panel:** enter a password and join a new network without opening Windows Settings.
+- **Bluetooth panel:** battery level per device, when the device reports it.
+- **Click outside to close:** menus, Control Center and Notification Center close when you click elsewhere.
+- **Menu keyboard support:** use the left and right arrow keys to move between menus.
 
 ### Menu Bar
 
@@ -41,11 +69,11 @@ Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag
 
 | Menu | Contents |
 |---|---|
-| Apple menu | About This Mac, System Settings, App Store, Menu Bar Settings, Redo Setup, Recent Items, user folders, Force Quit (Task Manager), Sleep, Restart, Shut Down, Lock Screen, Log Out. |
-| App menu | Hide, Hide Others, Quit. |
+| Apple menu | About This Mac, System Settings, App Store, Menu Bar Settings, Redo Setup, Recent Items (10 latest files), Home, Documents, Downloads, Pictures, Videos, Force Quit (Task Manager), Sleep, Restart, Shut Down, Lock Screen, Log Out. |
+| App menu | Hide, Hide Others, Quit (closes the app's windows, so it can still ask you to save). |
 | File, Edit, View | The app's own menus when Windows can read them (classic menu bars), otherwise a standard set that sends Windows shortcuts. |
 | Finder menus | File, Edit, View and Go, shown for File Explorer or when no window is active. |
-| Window | Minimize, Zoom, Move & Resize, Move to Next Display, Mission Control (Task View). |
+| Window | Minimize, Zoom, Move & Resize (left or right half), Move to Next Display, Mission Control (Task View). |
 | Help | Search through the menu items of the active app. |
 
 Restart, Shut Down and Log Out ask for confirmation first. You can press on a menu, drag to an item and release, or slide sideways to the next menu.
@@ -59,13 +87,24 @@ Restart, Shut Down and Log Out ask for confirmation first. You can press on a me
 
 **Status menus**
 
-- **Battery:** percentage, power source, Energy Mode (Automatic, Low Power, High Power) and apps using significant energy. The app list requires a YASB build with battery history.
-- **Sound:** volume and output device.
-- **Focus:** Do Not Disturb, for 1 hour, until this evening or until tomorrow.
-- **Timer:** focus sessions of 25/5 or 50/10 minutes, or timers of 5, 10 or 15 minutes. Focus sessions turn on Do Not Disturb.
-- **Wi-Fi and Bluetooth:** networks and paired devices.
+| Menu | Contents |
+|---|---|
+| Battery | Percentage, power source, Energy Mode (Automatic, Low Power, High Power) and apps using significant energy. The app list requires a YASB build with battery history. |
+| Sound | Volume slider and output device. |
+| Focus | Do Not Disturb: on, for 1 hour, until this evening (19:00) or until tomorrow (07:00). |
+| Timer | Focus sessions of 25/5 or 50/10 minutes, or timers of 5, 10 or 15 minutes. While running: Pause/Resume, Add 5 minutes, Stop. |
+| Wi-Fi | Known and other networks, password entry, connect and disconnect. |
+| Bluetooth | Paired devices, battery level, connect and disconnect. |
 
-The clock can be digital or analog, with optional day, date, seconds, 12/24-hour time or a custom format.
+Focus sessions turn on Do Not Disturb and turn it off again for the break. If you had already turned it on yourself, the timer leaves it alone. The timer icon becomes a progress ring: orange while focusing, green during a break.
+
+**Clock**
+
+Digital or analog, with optional day, date, seconds, 12/24-hour time or a custom format.
+
+**Battery icon**
+
+Shows the charge level, turns red at 20% or lower and shows a bolt while plugged in. The percentage inside the icon is optional.
 
 ### Dynamic Island
 
@@ -77,28 +116,28 @@ The island appears at the top center of the screen only while there is something
 - Animated bars that take their colors from the album cover.
 - Hover to open the player. New songs can show briefly by themselves.
 - Scroll down on the open player for volume and output selection.
-- Swipe or scroll sideways to skip tracks. Swipe up to close the island.
+- Swipe or scroll sideways to skip tracks. Swipe up to close.
 - Click the album artwork to bring the music app or browser to the front.
 - If YASB loses track of the player, the theme reads Windows media information directly.
 
 **Live Activities and Notifications**
 
-- Windows notifications (hidden while Do Not Disturb is on).
+- Windows notifications (hidden while Do Not Disturb is on). Click to open.
 - Volume and brightness, with optional percentage, large size and custom duration.
 - Charging, and low battery at 20% and 10%.
 - Bluetooth connections and sound output changes.
 - Focus, Caps Lock, microphone and camera.
-- Screenshot previews and a "Copied" confirmation.
+- Screenshot previews (click to open) and a "Copied" confirmation.
 - Timer and break messages.
 - Rain warnings for your weather city.
 
 **Secondary Island**
 
-When the island is busy, most new alerts appear in a separate pill beside it. You can turn this off in Settings.
+When the island is busy, most new alerts split off into a separate pill beside it. Click the pill to dismiss it. You can turn this off in Settings, and alerts then take over the island for a moment.
 
 **File Shelf**
 
-Drop files onto a visible island, or click **+** in the player. Drag files out again to copy them. The shelf holds up to 12 files and is not saved after YASB restarts.
+Drop files onto a visible island, or click **+** in the player. Drag files out again to copy them, double-click to open, or click **✕** to remove. The shelf holds up to 12 files and is not saved after YASB restarts.
 
 ### Control Center
 
@@ -116,44 +155,61 @@ Wi-Fi, Now Playing, Bluetooth, AirDrop (opens Windows Nearby Sharing), Screensho
 
 - Drag tiles to move them. Empty spaces are allowed.
 - Drag the corner handle to resize.
-- Use the minus button to remove, **Add a Control** to add and **Reset** to restore the defaults.
+- Use the minus button to remove, **Add a Control** to add and **Reset** to restore the default tiles and remove pins.
 - Use the pin button, or drag a tile onto the menu bar, to keep a control in the menu bar.
 
 Layout presets: **Compact**, **Standard** and **Media**.
 
 ### Notification Center
 
-- Windows notifications, grouped by app.
-- Click to open, dismiss one, or use **Clear All**.
-- Calendar widget.
-- Weather widget with current conditions and a 5-day forecast, in Celsius or Fahrenheit.
+**Notifications**
 
-Windows must allow notification access.
+- Windows notifications, grouped by app, with pictures when available.
+- Click to open, hover and press **✕** to dismiss one, or use **Clear All**.
+- Windows must allow notification access.
 
-### Setup Wizard & Settings
+**Widgets**
 
-The **Setup Wizard** opens on first run. Its pages are General, Notch, Activities, Menu Bar, Control Center and Weather.
+| Widget | Sizes | Shows |
+|---|---|---|
+| Calendar | Small, medium, large | Date and month |
+| Weather | Small, medium, large | Current conditions, coming hours and a 5-day forecast, depending on size |
+| Clock | Small, medium | Clock face, with time and date on the medium size |
+| Battery | Small, medium | Battery level |
+| Now Playing | Small, medium | Cover, track and playback controls |
+| Notes | Small, medium, large | A note you can type in, saved between restarts |
+| Year Progress | Small, medium | Percentage of the year and days left |
+
+Click **Edit Widgets** to add widgets, remove them, change their size or drag them to another place. Weather works in Celsius or Fahrenheit.
+
+### Setup Wizard & System Settings
+
+The **Setup Wizard** opens on first run, and once again after updating to a newer theme version. Its pages are General, Notch, Activities, Menu Bar, Control Center and Weather.
 
 **System Settings** has a search field and these sections:
 
 | Section | Highlights |
 |---|---|
-| Wi-Fi, Bluetooth, Battery | Status, switches and shortcuts to Windows settings. |
+| Wi-Fi, Bluetooth | Status, switches and shortcuts to Windows settings. |
+| Battery | Charge, power source, percentage in the icon, charging alerts. |
 | General | Display info, Windows shortcuts, run setup again. |
 | Appearance | Light/Dark, Liquid Glass strength, accent color. |
-| Customize | Animation style and speed, hex accent color, clock format. |
-| Menu Bar | Clock, visible icons, privacy dots, icon spacing. |
+| Customize | Animation style (Smooth, Bouncy, Reduced) and speed, hex accent color, clock format. |
+| Menu Bar | Clock, visible icons, privacy dots, dark text on light wallpapers, icon spacing. |
 | Control Center | Layout preset, restore defaults. |
 | Dynamic Island | Player, second pill, file shelf, volume pop-ups. |
-| Displays, Sound | Brightness, volume and output device. |
-| Wallpaper | Wallpaper picker, automatic day (07:00) and night (19:00) pictures. |
+| Displays | Brightness, Night Shift, resolution and arrangement. |
+| Wallpaper | Wallpaper picker with an extra folder, automatic day (07:00) and night (19:00) pictures. |
 | Notifications | Island alerts and Notification Center animation. |
+| Sound | Volume, mute and output device. |
 | Focus | Do Not Disturb. |
 | Weather | City, temperature unit, widgets. |
 
 Changes apply immediately. They are stored in `widgets\settings.ini` and `widgets\order.ini`, which are not part of the zip, so updating keeps them.
 
 ### Installation
+
+The same steps work for a new installation and for updating from an older version.
 
 #### Step 1: Install SF Pro
 
@@ -168,16 +224,16 @@ Install the [YASB 3.0 Dev Release](https://github.com/amnweb/yasb/releases/tag/d
 
 #### Step 3: Apply the theme
 
-Download [**`yasb-goldengate-v115.zip`**](yasb-goldengate-v115.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
+Download [**`yasb-goldengate-v144.zip`**](yasb-goldengate-v144.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
 
 Open PowerShell and paste the following command:
 
 ```powershell
 $yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { "$HOME\.config\yasb" }
-$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v115*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
+$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v144*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
 
 if (-not $zip) {
-    throw "yasb-goldengate-v115.zip was not found in your Downloads folder."
+    throw "yasb-goldengate-v144.zip was not found in your Downloads folder."
 }
 
 if (Test-Path $yasb) {
@@ -194,7 +250,7 @@ yasbc reload
 The command automatically:
 
 1. Creates a timestamped backup of your existing YASB configuration.
-2. Extracts `yasb-goldengate-v115.zip` into your YASB configuration directory.
+2. Extracts `yasb-goldengate-v144.zip` into your YASB configuration directory.
 3. Runs the icon generation script, which uses your installed SF Pro and the character codes in `widgets\symbols.txt`.
 4. Reloads YASB.
 
@@ -212,8 +268,10 @@ The default weather location is **Tokyo**. Change it in the Setup Wizard or unde
 | Wi-Fi / Bluetooth panel | Click the name on a wide tile in Control Center. |
 | Edit Controls | Open Control Center and click **Edit Controls**. |
 | Notification Center | Click the date and time. |
+| Edit Widgets | Open Notification Center and click **Edit Widgets**. |
 | Music player | Hover over the island while music is playing. |
 | Volume and output in the island | Scroll down on the open player. |
+| File shelf | Drop files on the island, or click **+** in the player. |
 | Pin tray apps | Open `>>` and Alt+click an icon. |
 | Reorder status icons | Ctrl+drag sideways. |
 | Remove a status icon | Ctrl+drag it down off the bar. |
@@ -224,16 +282,24 @@ The default weather location is **Tokyo**. Change it in the Setup Wizard or unde
 
 The theme runs PowerShell scripts with `-ExecutionPolicy Bypass`.
 
-- `watch.ps1` uses a keyboard hook (Caps Lock, PrtScn, Win+Shift+S) and watches the clipboard and Screenshots folders. It saves screenshot previews in `%TEMP%` and writes `%TEMP%\yasb-notch.log`.
-- `volumekeys.ps1` takes over the volume keys (2% steps) and hides the Windows volume pop-up. Turn off **Hide Windows Volume Pop-ups** to stop this.
-- `mediawatch.ps1` reads the current media session from Windows.
-- The weather widget and rain warnings send your city name to [Open-Meteo](https://open-meteo.com/).
+| Script | What it does |
+|---|---|
+| `watch.ps1` | Uses a keyboard hook (Caps Lock, PrtScn, Win+Shift+S) and watches the clipboard and Screenshots folders (including OneDrive). Saves screenshot previews in `%TEMP%` and writes `%TEMP%\yasb-notch.log`. |
+| `volumekeys.ps1` | Takes over the volume keys (2% steps) and hides the Windows volume pop-up. Turn off **Hide Windows Volume Pop-ups** to stop this. |
+| `clickaway.ps1` | Uses a mouse hook to notice clicks outside YASB, so menus can close. |
+| `mediawatch.ps1` | Reads the current media session from Windows and saves album art in `%TEMP%`. |
+| `wallpaper.ps1`, `wallpapers.ps1` | Check how light the wallpaper is, list wallpapers and set the one you pick. |
+| `MacMenu\*.ps1` | Read app menus, recent files and PC information, and send shortcuts to windows. |
+| `meet.ps1` | Optional diagnostic that does not run by itself. When started by hand, it logs YASB's resource use to `yasb-meting.csv` on your desktop. |
+
+The theme also reads Windows registry entries to show the camera, microphone, location and screen capture indicators. The weather widget and rain warnings send your city name to [Open-Meteo](https://open-meteo.com/).
 
 ### Troubleshooting
 
 | Problem | Solution |
 |---|---|
 | `SF-Pro.ttf was not found` | Install `SF-Pro.ttf` (see Step 1), then run `widgets\icons.ps1` again. |
+| `symbols.txt is missing` | Extract the zip again, so `symbols.txt` sits next to `icons.ps1`. |
 | Icons are missing | Check that SF Pro is installed for all users (or your own user), then run `widgets\icons.ps1` again. |
 | Wi-Fi list is empty | Enable location services under Windows Settings > Privacy & security > Location. |
 | No notifications | Turn on notification access in Windows privacy settings. |
@@ -245,7 +311,7 @@ The theme runs PowerShell scripts with `-ExecutionPolicy Bypass`.
 
 ### Go back to your old configuration
 
-Every installation creates a backup folder named `yasb-backup-<date>` next to your YASB configuration folder.
+Every installation over an existing configuration creates a backup folder named `yasb-backup-<date>` next to your YASB configuration folder.
 
 To restore your previous configuration:
 
