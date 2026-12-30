@@ -229,11 +229,11 @@ Download [**`yasb-goldengate-v144.zip`**](yasb-goldengate-v144.zip) from this re
 Open PowerShell and paste the following command:
 
 ```powershell
-$yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { "$HOME\.config\yasb" }
-$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v144*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
+$yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { Join-Path $HOME ".config\yasb" }
+$zip = Get-ChildItem "$HOME\Downloads\yasb-goldengate-v145*.zip" -File | Sort-Object LastWriteTime | Select-Object -Last 1
 
 if (-not $zip) {
-    throw "yasb-goldengate-v144.zip was not found in your Downloads folder."
+    throw "yasb-goldengate-v145.zip was not found in your Downloads folder."
 }
 
 if (Test-Path $yasb) {
