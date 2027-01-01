@@ -5,7 +5,7 @@ A collection of Windhawk mods, YASB configurations and other tools that transfor
 ## Showcase (video is older version, almost the same:) )
 https://github.com/user-attachments/assets/d6bc5479-b0de-4b36-8532-399fc01374a4
 
-![Liquid Glass Mod On](Liquid-Glass-Mod-Showcase.png)
+![Liquid Glass Mod On](Liquid%20Glass%20Mod%20Showcase.png)
 
 
 ![Showcase 1](Showcase-1.png)
