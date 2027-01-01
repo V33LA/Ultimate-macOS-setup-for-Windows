@@ -17,21 +17,25 @@ https://github.com/user-attachments/assets/d6bc5479-b0de-4b36-8532-399fc01374a4
 
 ![Showcase 6](Showcase-6.png)
 
-## YASB 3.0 Theme (macOS Golden Gate) v179
+## YASB 3.0 Theme (macOS Golden Gate) v192
 
-A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center with widgets and a System Settings window.
+A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center with widgets, a System Settings window and refractive Liquid Glass.
 
 Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag/dev)). This theme is not compatible with YASB 2.
+
+> [!IMPORTANT]
+> v192 expects the **YASB Liquid Glass** Windhawk mod by default. Either [install the mod](#liquid-glass) or turn off **Settings > Appearance > Use the Windhawk Mod**. With the switch on and no mod installed, Control Center, Notification Center and the glass desktop widgets have no blur behind them.
 
 ### Contents
 
 - [Features](#features)
-- [What's new in v179](#whats-new-in-v179)
+- [What's new in v192](#whats-new-in-v192)
 - [Menu Bar](#menu-bar)
 - [Dynamic Island](#dynamic-island)
 - [Control Center](#control-center)
 - [Notification Center](#notification-center)
 - [Desktop Widgets](#desktop-widgets)
+- [Liquid Glass](#liquid-glass)
 - [Clipboard Clothesline](#clipboard-clothesline)
 - [Setup Wizard & System Settings](#setup-wizard--system-settings)
 - [Installation](#installation)
@@ -50,40 +54,42 @@ Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag
 - **Dynamic Island** with music controls, alerts, notifications, a file shelf and a Clipboard Clothesline.
 - **Control Center** with resizable and rearrangeable tiles.
 - **Notification Center** with grouped notifications and editable widgets, including news.
-- **Desktop widgets** that stay on the Windows desktop.
+- **Desktop widgets** that stay on the Windows desktop, with their own light or dark appearance.
+- **Refractive Liquid Glass** that bends and blurs what is behind it, through an included Windhawk mod.
 - **Setup Wizard** and a searchable **System Settings** window.
 - **Light and dark mode** that follows Windows, with dark menu bar text on light wallpapers.
-- **Glass surfaces and spring animations**, with adjustable transparency, style and speed.
+- **Spring animations**, with adjustable transparency, style and speed.
 - **SF Pro typography** and SF Symbols generated from your own font.
 - **Click outside to close** menus, Control Center and Notification Center.
 - **Keyboard support:** use the left and right arrow keys to move between menus.
 
-### What's new in v179
+### What's new in v192
 
-Compared with v160:
+| | v179 | v192 |
+|---|---|---|
+| Glass | Windows blur | Refractive glass through a Windhawk mod, or Windows blur |
+| Glass edge | Even rim with a soft inner band | Light catches the top left and bottom right, with a soft inward glow |
+| Corners | Smaller | Rounder menus, panels, widgets, alerts and windows |
+| Widget light/dark | Follows Windows | Default, Light or Dark |
+| Widget surfaces | All see-through | Only Now Playing is glass, unless **Clear Widgets** is on |
+| Settings window | See-through | Solid content area, see-through sidebar |
 
 **Added**
 
-- **BBC News** and **1News** widgets.
-- macOS-style confirmation alerts for Restart, Shut Down and Log Out.
-- A new Setup Wizard text for every step, with short explanations under options.
-- Shortcut labels next to Force Quit, Lock Screen and Log Out.
-- A page title in the System Settings toolbar.
+- **YASB Liquid Glass**, a Windhawk mod for Control Center, Notification Center and desktop widgets.
+- **Refractive Glass** settings under Appearance, with a **Copy Mod Code** button and install steps.
+- **Widget Appearance** setting: Default, Light or Dark.
+- A glass effect on switch knobs while you hold them.
+- A dotted line under the title of the Notes widget (hidden with Clear Widgets).
 
 **Changed**
 
-- Menus have smaller corners, lighter text and a short fade-out.
-- The menu bar text is lighter.
-- The Windows key is shown as `fn`, and Quit shows `⌘Q`.
-- Status menus open faster, without the zoom and spring effect.
-- Widgets, notifications and the Settings window have smaller corners and more even spacing.
-- **Edit Widgets** stays at the bottom of Notification Center.
-- The glass edge is softer, and weather icons are sharper.
-- The Wi-Fi icon sits 1 px higher.
-
-**Removed**
-
-- Home, Documents, Downloads, Pictures and Videos from the Apple menu. Most of these are still in the Finder **Go** menu.
+- The Clock widget has a simpler face with 12 hour marks. With Clear Widgets on, it keeps the detailed face with numbers.
+- The **Liquid Glass** slider now tints widgets and Control Center the same way.
+- The **Edit Widgets** button text is white, or dark in light mode and on light wallpapers.
+- Desktop widget edit controls hide on their own: after 3 seconds without the pointer, on a left-click or when you click elsewhere.
+- Some widget content is slightly smaller, to stay clear of the rounder corners.
+- A few labels that did not use SF Pro now do.
 
 ### Menu Bar
 
@@ -218,9 +224,41 @@ The widgets above can also stay on the Windows desktop.
 
 **Add a desktop widget:** open Notification Center, select **Edit Widgets**, and click the small arrow/pin control on the widget you want on the desktop.
 
-**Manage desktop widgets:** right-click a desktop widget to enter edit mode. Drag it to move it, and use its on-widget controls to resize or remove it. Desktop widget placement is stored separately from the Notification Center widget layout.
+**Manage desktop widgets:** right-click a desktop widget to enter edit mode. Drag it to move it, and use its on-widget controls to resize or remove it. The controls hide again by themselves. Desktop widget placement is stored separately from the Notification Center widget layout.
+
+**Appearance:** under **Settings > Appearance**, **Widget Appearance** sets widgets to Default (follows Windows), Light or Dark. **Clear Widgets** makes every widget see-through glass.
 
 Desktop widgets use the same city and temperature-unit preferences as the Weather widget.
+
+### Liquid Glass
+
+**YASB Liquid Glass** is a Windhawk mod included in the theme (`widgets\yasb-liquid-glass.wh.cpp`). It refracts and blurs what is behind Control Center and Notification Center, and draws glass on desktop widgets from your desktop background. It only runs inside `yasb.exe`, on 64-bit x86 PCs.
+
+**Install the mod**
+
+1. Install [Windhawk](https://windhawk.net/).
+2. In the theme, open **Settings > Appearance** and click **Copy Mod Code**.
+3. In Windhawk, choose **Create a New Mod**.
+4. Select all the text in the editor and paste with **Ctrl+V**.
+5. Click **Compile Mod**, then enable it.
+6. Keep **Use the Windhawk Mod** turned on.
+
+**Mod settings** (in Windhawk)
+
+| Setting | Default | Range |
+|---|---|---|
+| Blur | 10 | 0-40 |
+| Refraction strength | 100% | 0-200% |
+| Refraction rim width | 22 | 4-60 |
+| Color saturation | 140% | 100-220% |
+| Dark tint | 20% | 0-80% |
+| Edge highlight | 35% | 0-100% |
+| Background updates per second | 30 | 10-60 |
+| Live background | On | On/Off |
+
+**Screenshots:** Control Center and Notification Center are hidden from screen capture while the live glass is active. Press **Win+Ctrl+Shift+G** to freeze the glass so they show up, and press it again to go back. Desktop widgets show in screenshots as normal.
+
+The glass is calculated on the processor. If it feels slow, lower the updates per second or turn off **Live background**.
 
 ### Clipboard Clothesline
 
@@ -255,7 +293,7 @@ The **Setup Wizard** opens on first run, and once again after updating to a newe
 | Wi-Fi, Bluetooth | Status, switches and shortcuts to Windows settings. |
 | Battery | Charge, power source, percentage in the icon, charging alerts. |
 | General | Display info, Windows shortcuts, run setup again. |
-| Appearance | Light/Dark, Liquid Glass strength, accent color. |
+| Appearance | Light/Dark, Liquid Glass strength, Clear Widgets, Widget Appearance, accent color, Refractive Glass. |
 | Customize | Animation style (Smooth, Bouncy, Reduced) and speed, hex accent color, clock format. |
 | Menu Bar | Clock, visible icons, privacy dots, dark text on light wallpapers, icon spacing. |
 | Control Center | Layout preset, restore defaults. |
@@ -293,16 +331,16 @@ Install the [YASB 3.0 Dev Release](https://github.com/amnweb/yasb/releases/tag/d
 
 #### Step 3: Apply the theme
 
-Download [**`yasb-goldengate-v179.zip`**](yasb-goldengate-v179.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
+Download [**`yasb-goldengate-v192.zip`**](yasb-goldengate-v192.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
 
 Open PowerShell and paste the following command:
 
 ```powershell
 $yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { Join-Path $HOME ".config\yasb" }
-$zip = Join-Path $HOME "Downloads\yasb-goldengate-v179.zip"
+$zip = Join-Path $HOME "Downloads\yasb-goldengate-v192.zip"
 
 if (-not (Test-Path $zip)) {
-    throw "yasb-goldengate-v179.zip was not found in your Downloads folder."
+    throw "yasb-goldengate-v192.zip was not found in your Downloads folder."
 }
 
 yasbc stop
@@ -321,10 +359,10 @@ yasbc start
 The command automatically:
 
 1. Uses `YASB_CONFIG_HOME` when it is set; otherwise, it uses the default `"$HOME\.config\yasb"` configuration folder.
-2. Checks that `yasb-goldengate-v179.zip` exists in your Downloads folder before changing your configuration.
+2. Checks that `yasb-goldengate-v192.zip` exists in your Downloads folder before changing your configuration.
 3. Stops YASB.
 4. Creates a timestamped backup of your existing YASB configuration folder, next to the original folder.
-5. Extracts `yasb-goldengate-v179.zip` into your YASB configuration folder and overwrites matching files.
+5. Extracts `yasb-goldengate-v192.zip` into your YASB configuration folder and overwrites matching files.
 6. Runs the icon generation script with PowerShell's profile loading disabled. The script uses your installed SF Pro font and `widgets\symbols.txt`.
 7. Starts YASB again.
 
@@ -332,7 +370,11 @@ You should see `Iconen gemaakt.` (Dutch for "icons created") from the icon scrip
 
 If you need to restore the previous configuration, see [Go back to your old configuration](#go-back-to-your-old-configuration).
 
-#### Step 4: Configure your weather location
+#### Step 4: Set up Liquid Glass
+
+[Install the Windhawk mod](#liquid-glass), or turn off **Settings > Appearance > Use the Windhawk Mod** to use the normal Windows blur.
+
+#### Step 5: Configure your weather location
 
 The default weather location is **Tokyo**. Change it in the Setup Wizard or under **Settings > Weather**.
 
@@ -353,6 +395,7 @@ The default weather location is **Tokyo**. Change it in the Setup Wizard or unde
 | Remove a status icon | Ctrl+drag it down off the bar. |
 | Settings | Right-click a status icon and select **Settings…**, or use **Menu Bar Settings…** in the Apple menu. |
 | Setup Wizard | Select **Redo Setup…** in either of those menus. |
+| Screenshot the glass panels | Press **Win+Ctrl+Shift+G** to freeze them first. |
 
 ### Privacy and background scripts
 
@@ -374,6 +417,8 @@ The theme runs PowerShell scripts with `-ExecutionPolicy Bypass`.
 
 The theme also reads Windows registry entries to show the camera, microphone, location and screen capture indicators.
 
+The optional **YASB Liquid Glass** mod captures the screen area behind the glass to draw the effect. The picture stays in memory; the mod does not write it to disk or send it anywhere.
+
 **Online services**
 
 - The weather widget and rain warnings send your city name to [Open-Meteo](https://open-meteo.com/).
@@ -383,6 +428,9 @@ The theme also reads Windows registry entries to show the camera, microphone, lo
 
 | Problem | Solution |
 |---|---|
+| Control Center or widgets are see-through without blur | Enable the **YASB Liquid Glass** mod, or turn off **Settings > Appearance > Use the Windhawk Mod**. |
+| Glass panels are missing from screenshots | Press **Win+Ctrl+Shift+G** before taking the screenshot. |
+| Glass feels slow | In the mod settings, lower the updates per second or turn off **Live background**. |
 | `SF-Pro.ttf was not found` | Install `SF-Pro.ttf` (see Step 1), then run `widgets\icons.ps1` again. |
 | `symbols.txt is missing` | Extract the zip again, so `symbols.txt` sits next to `icons.ps1`. |
 | Icons are missing | Check that SF Pro is installed for all users (or your own user), then run `widgets\icons.ps1` again. |
@@ -402,6 +450,8 @@ To restore your previous configuration:
 
 1. Delete the current `yasb` folder.
 2. Rename your preferred backup folder to `yasb`.
+
+If you installed the **YASB Liquid Glass** mod, also disable it in Windhawk.
 
 ---
 
@@ -426,3 +476,4 @@ The following Windhawk mods are used as part of the overall macOS-inspired Windo
 - Uninstall Here.
 - Virtual Desktop Swipe Taskbar Fix.
 - Windows 11 Start Menu Styler.
+- YASB Liquid Glass (included in the theme, see [Liquid Glass](#liquid-glass)).
