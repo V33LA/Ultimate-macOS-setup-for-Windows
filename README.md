@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/d6bc5479-b0de-4b36-8532-399fc01374a4
 
 ![Showcase 6](Showcase-6.png)
 
-## YASB 3.0 Theme (macOS Golden Gate) v160
+## YASB 3.0 Theme (macOS Golden Gate) v179
 
 A custom YASB 3.0 theme inspired by macOS, with an app menu bar, status menus, Dynamic Island, Control Center, Notification Center with widgets and a System Settings window.
 
@@ -26,7 +26,7 @@ Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag
 ### Contents
 
 - [Features](#features)
-- [What's new compared with the v115 README](#whats-new-compared-with-the-v115-readme)
+- [What's new in v179](#whats-new-in-v179)
 - [Menu Bar](#menu-bar)
 - [Dynamic Island](#dynamic-island)
 - [Control Center](#control-center)
@@ -47,29 +47,43 @@ Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag
 - **About This Mac** window with your PC's model, processor, memory, disk space and Windows version.
 - **Status icons** with their own drop-down menus, pinnable controls and tray apps.
 - **Focus timer** in the menu bar.
-- **Dynamic Island** with music controls, alerts, notifications and a file shelf.
+- **Dynamic Island** with music controls, alerts, notifications, a file shelf and a Clipboard Clothesline.
 - **Control Center** with resizable and rearrangeable tiles.
-- **Notification Center** with grouped notifications and editable widgets.
+- **Notification Center** with grouped notifications and editable widgets, including news.
+- **Desktop widgets** that stay on the Windows desktop.
 - **Setup Wizard** and a searchable **System Settings** window.
 - **Light and dark mode** that follows Windows, with dark menu bar text on light wallpapers.
 - **Glass surfaces and spring animations**, with adjustable transparency, style and speed.
 - **SF Pro typography** and SF Symbols generated from your own font.
+- **Click outside to close** menus, Control Center and Notification Center.
+- **Keyboard support:** use the left and right arrow keys to move between menus.
 
-### Features in the v160 package that were not documented in the previous README
+### What's new in v179
 
-- **Widgets in Notification Center:** Calendar, Weather, Clock, Battery, Now Playing, Notes and Year Progress. Add, remove, resize and drag them with **Edit Widgets**.
-- **Privacy dot in the island:** see the camera or microphone dot next to your music.
-- **Timer controls:** pause, resume, add 5 minutes or stop a running timer.
-- **Wi-Fi panel:** enter a password and join a new network without opening Windows Settings.
-- **Bluetooth panel:** battery level per device, when the device reports it.
-- **Desktop widgets:** place Calendar, Weather, Clock, Battery, Now Playing, Notes and Year Progress widgets directly on the Windows desktop.
-- **Clipboard Clothesline:** copied text and pictures can appear as pinned items in the Dynamic Island; click an item to copy it again, or clear individual/all items.
-- **Expanded System Settings:** dedicated Network, VPN, Accessibility, Desktop & Dock and Siri sections, plus Windows settings controls for startup apps, updates, storage, date/time, language/region, notifications, search, sharing, multitasking and lock screen.
-- **Desktop widget management:** pin a widget from the Notification Center widget editor, then right-click a desktop widget to enter edit mode and move, resize or remove it.
-- **More wallpaper controls:** choose whether a wallpaper click sets the desktop, day or night image, and enable automatic day/night switching.
-- **More Dynamic Island preferences:** configure the Clipboard Clothesline, second pill, new-song previews and volume/brightness pop-ups, including size and duration.
-- **Click outside to close:** menus, Control Center and Notification Center close when you click elsewhere.
-- **Menu keyboard support:** use the left and right arrow keys to move between menus.
+Compared with v160:
+
+**Added**
+
+- **BBC News** and **1News** widgets.
+- macOS-style confirmation alerts for Restart, Shut Down and Log Out.
+- A new Setup Wizard text for every step, with short explanations under options.
+- Shortcut labels next to Force Quit, Lock Screen and Log Out.
+- A page title in the System Settings toolbar.
+
+**Changed**
+
+- Menus have smaller corners, lighter text and a short fade-out.
+- The menu bar text is lighter.
+- The Windows key is shown as `fn`, and Quit shows `⌘Q`.
+- Status menus open faster, without the zoom and spring effect.
+- Widgets, notifications and the Settings window have smaller corners and more even spacing.
+- **Edit Widgets** stays at the bottom of Notification Center.
+- The glass edge is softer, and weather icons are sharper.
+- The Wi-Fi icon sits 1 px higher.
+
+**Removed**
+
+- Home, Documents, Downloads, Pictures and Videos from the Apple menu. Most of these are still in the Finder **Go** menu.
 
 ### Menu Bar
 
@@ -77,11 +91,11 @@ Requires **YASB 3.0** ([Dev Release](https://github.com/amnweb/yasb/releases/tag
 
 | Menu | Contents |
 |---|---|
-| Apple menu | About This Mac, System Settings, App Store, Menu Bar Settings, Redo Setup, Recent Items (10 latest files), Home, Documents, Downloads, Pictures, Videos, Force Quit (Task Manager), Sleep, Restart, Shut Down, Lock Screen, Log Out. |
-| App menu | Hide, Hide Others, Quit (closes the app's windows, so it can still ask you to save). |
+| Apple menu | About This Mac, System Settings, App Store, Menu Bar Settings, Redo Setup, Recent Items (10 latest files), Force Quit (Task Manager), Sleep, Restart, Shut Down, Lock Screen, Log Out. |
+| App menu | Settings, Hide, Hide Others, Show All, Quit (closes the app's windows, so it can still ask you to save). |
 | File, Edit, View | The app's own menus when Windows can read them (classic menu bars), otherwise a standard set that sends Windows shortcuts. |
 | Finder menus | File, Edit, View and Go, shown for File Explorer or when no window is active. |
-| Window | Minimize, Zoom, Move & Resize (left or right half), Move to Next Display, Mission Control (Task View). |
+| Window | Minimize, Zoom, Move & Resize (left half, right half, fill), Move to Next Display, Mission Control (Task View). |
 | Help | Search through the menu items of the active app. |
 
 Restart, Shut Down and Log Out ask for confirmation first. You can press on a menu, drag to an item and release, or slide sideways to the next menu.
@@ -166,7 +180,13 @@ Wi-Fi, Now Playing, Bluetooth, AirDrop (opens Windows Nearby Sharing), Screensho
 - Use the minus button to remove, **Add a Control** to add and **Reset** to restore the default tiles and remove pins.
 - Use the pin button, or drag a tile onto the menu bar, to keep a control in the menu bar.
 
-Layout presets: **Compact**, **Standard** and **Media**.
+**Layout presets**
+
+| Preset | Best for |
+|---|---|
+| Compact | Small switches and a wide player. |
+| Standard | A bit of everything. |
+| Media | A big player up front. |
 
 ### Notification Center
 
@@ -187,28 +207,18 @@ Layout presets: **Compact**, **Standard** and **Media**.
 | Now Playing | Small, medium | Cover, track and playback controls |
 | Notes | Small, medium, large | A note you can type in, saved between restarts |
 | Year Progress | Small, medium | Percentage of the year and days left |
+| BBC News | Small, medium, large | Latest BBC headlines. Click a story to open it |
+| 1News | Small, medium, large | Latest headlines from 1News (New Zealand). Click a story to open it |
 
-Click **Edit Widgets** to add widgets, remove them, change their size or drag them to another place. Weather works in Celsius or Fahrenheit.
+Click **Edit Widgets** at the bottom to add widgets, remove them, change their size or drag them to another place. Weather works in Celsius or Fahrenheit.
 
 ### Desktop Widgets
 
-v160 adds a separate set of widgets that stay on the Windows desktop rather than only appearing inside Notification Center.
-
-Available desktop widgets:
-
-| Widget | Sizes | Shows |
-|---|---|---|
-| Calendar | Small, medium, large | Calendar/month view |
-| Weather | Small, medium, large | Current weather and forecast |
-| Clock | Small, medium | Clock |
-| Battery | Small, medium | Battery status |
-| Now Playing | Small, medium | Current track and playback controls |
-| Notes | Small, medium, large | Your saved note |
-| Year Progress | Small, medium | Progress through the current year |
+The widgets above can also stay on the Windows desktop.
 
 **Add a desktop widget:** open Notification Center, select **Edit Widgets**, and click the small arrow/pin control on the widget you want on the desktop.
 
-**Manage desktop widgets:** right-click a desktop widget to enter edit mode. Drag it to move it; use its on-widget controls to resize or remove it. Desktop widget placement is stored separately from the Notification Center widget layout.
+**Manage desktop widgets:** right-click a desktop widget to enter edit mode. Drag it to move it, and use its on-widget controls to resize or remove it. Desktop widget placement is stored separately from the Notification Center widget layout.
 
 Desktop widgets use the same city and temperature-unit preferences as the Weather widget.
 
@@ -227,7 +237,16 @@ This is separate from the Windows clipboard history panel (Win+V).
 
 ### Setup Wizard & System Settings
 
-The **Setup Wizard** opens on first run, and once again after updating to a newer theme version. Its pages are General, Notch, Activities, Menu Bar, Control Center and Weather.
+The **Setup Wizard** opens on first run, and once again after updating to a newer theme version. Every step explains what you are setting up:
+
+| Step | Title |
+|---|---|
+| General | Pick your accent color. |
+| Notch | Meet your new notch. |
+| Activities | Notifications in your notch. |
+| Menu Bar | Your menu bar, your rules. |
+| Control Center | Control Center, one click away. |
+| Weather | Weather where you are. |
 
 **System Settings** has a search field and these sections:
 
@@ -242,7 +261,7 @@ The **Setup Wizard** opens on first run, and once again after updating to a newe
 | Control Center | Layout preset, restore defaults. |
 | Dynamic Island | Player, second pill, file shelf, volume pop-ups. |
 | Displays | Brightness, Night Shift, resolution and arrangement. |
-| Wallpaper | Wallpaper picker with an extra folder, automatic day (07:00) and night (19:00) pictures. |
+| Wallpaper | Wallpaper picker with an extra folder, choice of what a click sets (desktop, day or night image), automatic day (07:00) and night (19:00) pictures. |
 | Notifications | Island alerts and Notification Center animation. |
 | Sound | Volume, mute and output device. |
 | Focus | Do Not Disturb. |
@@ -274,16 +293,16 @@ Install the [YASB 3.0 Dev Release](https://github.com/amnweb/yasb/releases/tag/d
 
 #### Step 3: Apply the theme
 
-Download [**`yasb-goldengate-v160.zip`**](yasb-goldengate-v160.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
+Download [**`yasb-goldengate-v179.zip`**](yasb-goldengate-v179.zip) from this repository (open it and choose **Download raw file**) and keep it in your Windows Downloads folder.
 
 Open PowerShell and paste the following command:
 
 ```powershell
 $yasb = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { Join-Path $HOME ".config\yasb" }
-$zip = Join-Path $HOME "Downloads\yasb-goldengate-v160.zip"
+$zip = Join-Path $HOME "Downloads\yasb-goldengate-v179.zip"
 
 if (-not (Test-Path $zip)) {
-    throw "yasb-goldengate-v160.zip was not found in your Downloads folder."
+    throw "yasb-goldengate-v179.zip was not found in your Downloads folder."
 }
 
 yasbc stop
@@ -302,10 +321,10 @@ yasbc start
 The command automatically:
 
 1. Uses `YASB_CONFIG_HOME` when it is set; otherwise, it uses the default `"$HOME\.config\yasb"` configuration folder.
-2. Checks that `yasb-goldengate-v160.zip` exists in your Downloads folder before changing your configuration.
+2. Checks that `yasb-goldengate-v179.zip` exists in your Downloads folder before changing your configuration.
 3. Stops YASB.
 4. Creates a timestamped backup of your existing YASB configuration folder, next to the original folder.
-5. Extracts `yasb-goldengate-v160.zip` into your YASB configuration folder and overwrites matching files.
+5. Extracts `yasb-goldengate-v179.zip` into your YASB configuration folder and overwrites matching files.
 6. Runs the icon generation script with PowerShell's profile loading disabled. The script uses your installed SF Pro font and `widgets\symbols.txt`.
 7. Starts YASB again.
 
@@ -350,14 +369,15 @@ The theme runs PowerShell scripts with `-ExecutionPolicy Bypass`.
 | `account.ps1` | Reads the signed-in Windows account name and account picture for the theme's Settings window. |
 | `clip.ps1` | Restores an image from the Clipboard Clothesline to the Windows clipboard. |
 | `reload.ps1` | Reloads YASB through `yasbc`, with a named-pipe fallback if `yasbc` is not on PATH. |
-| `system.ps1` | Supplies data for the theme's Windows settings pages and applies supported Windows settings changes (registry, power settings, VPN and display projection). |
-| `account.ps1` | Reads the signed-in Windows account name and account picture for the theme's Settings window. |
-| `clip.ps1` | Restores an image from the Clipboard Clothesline to the Windows clipboard. |
-| `reload.ps1` | Reloads YASB through `yasbc`, with a named-pipe fallback if `yasbc` is not on PATH. |
 | `MacMenu\*.ps1` | Read app menus, recent files and PC information, and send shortcuts to windows. |
 | `meet.ps1` | Optional diagnostic that does not run by itself. When started by hand, it logs YASB's resource use to `yasb-meting.csv` on your desktop. |
 
-The theme also reads Windows registry entries to show the camera, microphone, location and screen capture indicators. The weather widget and rain warnings send your city name to [Open-Meteo](https://open-meteo.com/).
+The theme also reads Windows registry entries to show the camera, microphone, location and screen capture indicators.
+
+**Online services**
+
+- The weather widget and rain warnings send your city name to [Open-Meteo](https://open-meteo.com/).
+- The theme fetches headlines from the BBC's RSS feed and, for 1News, from Google News.
 
 ### Troubleshooting
 
@@ -389,21 +409,20 @@ To restore your previous configuration:
 
 The following Windhawk mods are used as part of the overall macOS-inspired Windows setup:
 
-- MacOS Style Dock (enable refraction in settings, everything else default).
-- macOS Volume & Brightness HUD.
-- Windows Aero Glass.
 - Better file sizes in Explorer details.
-- Change More Fonts.
-- Custom Window Corner Radius.
 - Customize Windows notifications placement.
+- Dialog Modernizer.
+- Disappearing Tray Icons Fix.
 - GPU-accelerated explorer.exe list and grid views.
 - Hyprland Windows.
+- MacOS Finder Explorer.
 - MacOS Minimize Animation.
+- MacOS Style Dock (enable refraction in settings, everything else default).
 - Pointer Afterimage Motion Blur.
 - Resource Redirect.
 - Rounded Selection Rectangle.
 - Smooth Virtual Desktop Switching.
+- Storage Explorer.
 - Uninstall Here.
 - Virtual Desktop Swipe Taskbar Fix.
-- Windows 11 File Explorer Styler.
 - Windows 11 Start Menu Styler.
