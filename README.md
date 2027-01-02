@@ -247,6 +247,8 @@ Desktop widgets use the same city and temperature-unit preferences as the Weathe
 
 **Install the mod**
 
+You can also copy the code straight from GitHub: open [**YASB Liquid Glass**](windhawk-custom-mod-by-me/YASB%20Liquid%20Glass), click the **Copy raw file** button, and continue at step 3.
+
 1. Install [Windhawk](https://windhawk.net/).
 2. In the theme, open **Settings > Appearance** and click **Copy Mod Code**.
 3. In Windhawk, choose **Create a New Mod**.

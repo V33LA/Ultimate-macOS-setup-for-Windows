@@ -1,0 +1,644 @@
+// ==WindhawkMod==
+// @id              yasb-cc-liquid-glass
+// @name            YASB Liquid Glass
+// @description     Refracting, blurred glass for the Golden Gate Control Center, Notification Center and desktop widgets
+// @version         1.1
+// @author          you
+// @include         yasb.exe
+// @architecture    x86-64
+// @compilerOptions -lgdi32 -ldwmapi -O3
+// @license         GPL-3.0
+// ==/WindhawkMod==
+
+// ==WindhawkModReadme==
+/*
+Needs the Golden Gate theme v193 or newer. The refraction follows the "Lens" idea
+of the Windhawk mod "MacOS Style Dock" (GPL-3.0), rewritten for the CPU.
+
+Control Center and Notification Center bend the live screen. Desktop widgets bend
+a picture of the desktop, refreshed twice a second, so they show in screenshots.
+
+Win+Ctrl+Shift+G freezes the live panels so they show in screenshots.
+*/
+// ==/WindhawkModReadme==
+
+// ==WindhawkModSettings==
+/*
+- blur: 7
+  $name: Blur (0-40)
+- refraction: 200
+  $name: Refraction strength % (0-200)
+- depth: 22
+  $name: Refraction rim width (4-60)
+- saturation: 140
+  $name: Color saturation % (100-220)
+- tint: 25
+  $name: Dark tint % (0-80)
+- highlight: 35
+  $name: Edge highlight % (0-100)
+- fps: 30
+  $name: Background updates per second (10-60)
+- live: true
+  $name: Live background
+*/
+// ==/WindhawkModSettings==
+
+#include <windows.h>
+#include <dwmapi.h>
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cwchar>
+#include <cstdint>
+#include <cstring>
+#include <memory>
+#include <vector>
+
+#ifndef WDA_EXCLUDEFROMCAPTURE
+#define WDA_EXCLUDEFROMCAPTURE 0x11
+#endif
+
+struct { int blur, refraction, depth, saturation, tint, highlight, fps; bool live; } g_set;
+struct Tile { float x, y, w, h, r; };
+
+HANDLE g_thread, g_wake;  // g_wake: the theme just moved its tiles
+std::atomic<bool> g_stop{false}, g_reload{false};
+
+void LoadSettings() {
+    auto get = [](PCWSTR n, int lo, int hi) { return std::clamp(Wh_GetIntSetting(n), lo, hi); };
+    g_set = {get(L"blur", 0, 40), get(L"refraction", 0, 200), get(L"depth", 4, 60),
+             get(L"saturation", 100, 220), get(L"tint", 0, 80), get(L"highlight", 0, 100),
+             get(L"fps", 10, 60), Wh_GetIntSetting(L"live") != 0};
+}
+
+// A top-down 32-bit bitmap with its own DC
+struct Dib {
+    HDC dc = nullptr;
+    HBITMAP bmp = nullptr;
+    HGDIOBJ old = nullptr;
+    uint32_t* px = nullptr;
+    int w = 0, h = 0;
+
+    bool Size(int nw, int nh) {
+        if (nw == w && nh == h && px) return true;
+        Free();
+        BITMAPINFO bi{};
+        bi.bmiHeader = {sizeof(BITMAPINFOHEADER), nw, -nh, 1, 32, BI_RGB};
+        dc = CreateCompatibleDC(nullptr);
+        bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, (void**)&px, nullptr, 0);
+        if (!bmp) { Free(); return false; }
+        old = SelectObject(dc, bmp);
+        w = nw, h = nh;
+        return true;
+    }
+    void Free() {
+        if (dc && old) SelectObject(dc, old);
+        if (bmp) DeleteObject(bmp);
+        if (dc) DeleteDC(dc);
+        dc = nullptr, bmp = nullptr, old = nullptr, px = nullptr, w = h = 0;
+    }
+};
+
+// One pass of a box blur over `n` pixels, `step` apart
+void BoxLine(const uint32_t* in, uint32_t* out, int n, int step, int r) {
+    int sr = 0, sg = 0, sb = 0, d = 2 * r + 1;
+    auto at = [&](int i) { return in[(size_t)std::clamp(i, 0, n - 1) * step]; };
+    for (int i = -r; i <= r; i++) {
+        uint32_t p = at(i);
+        sr += (p >> 16) & 255, sg += (p >> 8) & 255, sb += p & 255;
+    }
+    for (int i = 0; i < n; i++) {
+        out[(size_t)i * step] = ((sr / d) << 16) | ((sg / d) << 8) | (sb / d);
+        uint32_t a = at(i + r + 1), b = at(i - r);
+        sr += (int)((a >> 16) & 255) - (int)((b >> 16) & 255);
+        sg += (int)((a >> 8) & 255) - (int)((b >> 8) & 255);
+        sb += (int)(a & 255) - (int)(b & 255);
+    }
+}
+
+void Blur(const uint32_t* src, std::vector<uint32_t>& a, int w, int h, int r) {
+    a.assign(src, src + (size_t)w * h);
+    if (r < 1) return;
+    std::vector<uint32_t> b(a.size());
+    for (int pass = 0; pass < 3; pass++) {
+        for (int y = 0; y < h; y++) BoxLine(&a[(size_t)y * w], &b[(size_t)y * w], w, 1, r);
+        for (int x = 0; x < w; x++) BoxLine(&b[x], &a[x], h, w, r);
+    }
+}
+
+// Averages 2x2 pixels, so the blur only has a quarter of the work
+void Halve(const uint32_t* in, int w, int h, std::vector<uint32_t>& out) {
+    int hw = w / 2, hh = h / 2;
+    out.resize((size_t)hw * hh);
+    for (int y = 0; y < hh; y++) {
+        const uint32_t* a = in + (size_t)y * 2 * w;
+        const uint32_t* b = a + w;
+        for (int x = 0; x < hw; x++) {
+            uint32_t p = a[2 * x], q = a[2 * x + 1], r = b[2 * x], t = b[2 * x + 1];
+            uint32_t rb = (p & 0xff00ff) + (q & 0xff00ff) + (r & 0xff00ff) + (t & 0xff00ff);
+            uint32_t g = (p & 0xff00) + (q & 0xff00) + (r & 0xff00) + (t & 0xff00);
+            out[(size_t)y * hw + x] = ((rb >> 2) & 0xff00ff) | ((g >> 2) & 0xff00);
+        }
+    }
+}
+
+// Bilinear read at (x, y) from a picture
+uint32_t Sample(const uint32_t* bg, int w, int h, float x, float y) {
+    float fx = std::clamp(x - 0.5f, 0.0f, w - 1.001f);
+    float fy = std::clamp(y - 0.5f, 0.0f, h - 1.001f);
+    int ix = (int)fx, iy = (int)fy;
+    uint32_t u = (uint32_t)((fx - ix) * 256), v = (uint32_t)((fy - iy) * 256);
+    const uint32_t* p = bg + (size_t)iy * w + ix;
+    auto mix = [](uint32_t a, uint32_t b, uint32_t t) {
+        uint32_t rb = (((a & 0xff00ff) * (256 - t) + (b & 0xff00ff) * t) >> 8) & 0xff00ff;
+        uint32_t g = (((a & 0xff00) * (256 - t) + (b & 0xff00) * t) >> 8) & 0xff00;
+        return rb | g;
+    };
+    return mix(mix(p[0], p[1], u), mix(p[w], p[w + 1], u), v);
+}
+
+// The background behind a window: blurred, saturated and tinted, ready to copy
+struct Frame {
+    std::vector<uint32_t> px;
+    int w = 0, h = 0;
+    RECT rc{};
+};
+
+std::shared_ptr<const Frame> Prepare(const uint32_t* src, const RECT& rc, int blur) {
+    int w = rc.right - rc.left, h = rc.bottom - rc.top, hw = w / 2, hh = h / 2;
+    std::vector<uint32_t> small, soft;
+    Halve(src, w, h, small);
+    Blur(small.data(), soft, hw, hh, blur / 4);
+    float sat = g_set.saturation / 100.0f, keep = 1 - g_set.tint / 100.0f;
+    for (uint32_t& p : soft) {
+        float r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
+        float grey = 0.299f * r + 0.587f * g + 0.114f * b;
+        auto tone = [&](float c) { return (uint32_t)(std::clamp(grey + (c - grey) * sat, 0.0f, 255.0f) * keep); };
+        p = (tone(r) << 16) | (tone(g) << 8) | tone(b);
+    }
+    auto f = std::make_shared<Frame>();
+    f->w = w, f->h = h, f->rc = rc;
+    f->px.resize((size_t)w * h);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+            f->px[(size_t)y * w + x] = 0xff000000 | Sample(soft.data(), hw, hh, x * 0.5f + 0.25f, y * 0.5f + 0.25f);
+    return f;
+}
+
+// Glass for one tile: `bg` is the blurred picture behind the whole window
+void DrawTile(Dib& out, const Frame& bg, int offX, int offY,
+              const Tile& t, float k, float alpha, int from, int to) {
+    float hw = t.w / 2, hh = t.h / 2, cx = t.x + hw, cy = t.y + hh;
+    float half = std::min(hw, hh);
+    // Capsules stay round; other corners ease in like a squircle
+    bool capsule = t.r >= half - 1;
+    float r = std::min(capsule ? t.r : t.r * 1.3f, half);
+    float rim = std::min(g_set.depth * k, half * 0.8f);
+    float bend = g_set.refraction / 100.0f * rim * 1.1f;
+    float light = g_set.highlight / 100.0f;
+
+    int x0 = std::max(0, (int)t.x), x1 = std::min(out.w, (int)std::ceil(t.x + t.w));
+    int y0 = std::max(from, (int)t.y), y1 = std::min(to, (int)std::ceil(t.y + t.h));
+    for (int y = y0; y < y1; y++) {
+        // The flat middle of this row needs no math: copy it straight over
+        float py0 = std::fabs(y + 0.5f - cy), flat = std::max({rim, 1.5f * k, 0.5f}), in = -1;
+        if (py0 <= hh - std::max(flat, r)) in = hw - flat;
+        else if (py0 <= hh - flat) in = hw - std::max(r, flat);
+        int sa = x1, sb = x1;
+        if (in > 0) {
+            sa = std::max({x0, -offX, (int)std::ceil(cx - in - 0.5f)});
+            sb = std::min({x1, bg.w - offX, (int)std::floor(cx + in - 0.5f) + 1});
+        }
+        for (int x = x0; x < x1; x++) {
+            if (x == sa && sb > sa) {
+                const uint32_t* from_ = &bg.px[(size_t)std::clamp(y + offY, 0, bg.h - 1) * bg.w + sa + offX];
+                uint32_t* to_ = &out.px[(size_t)y * out.w + sa];
+                uint32_t al = (uint32_t)(alpha * 255 + 0.5f);
+                if (al >= 255) {
+                    memcpy(to_, from_, (size_t)(sb - sa) * 4);
+                } else {
+                    for (int i = 0; i < sb - sa; i++) {
+                        uint32_t p = from_[i];
+                        to_[i] = (al << 24) | ((((p & 0xff00ff) * al) >> 8) & 0xff00ff) |
+                                 ((((p & 0xff00) * al) >> 8) & 0xff00);
+                    }
+                }
+                x = sb - 1;
+                continue;
+            }
+            float px = x + 0.5f - cx, py = y + 0.5f - cy;
+            float qx = std::fabs(px) - (hw - r), qy = std::fabs(py) - (hh - r);
+            float ox = std::max(qx, 0.0f), oy = std::max(qy, 0.0f);
+            // The roots are only needed in the corners
+            float len = ox + oy;
+            if (ox > 0 && oy > 0)
+                len = capsule ? std::sqrt(ox * ox + oy * oy) : std::cbrt(ox * ox * ox + oy * oy * oy);
+            float depth = r - len - std::min(std::max(qx, qy), 0.0f);
+            float cover = std::clamp(depth + 0.5f, 0.0f, 1.0f) * alpha;
+            if (cover <= 0) continue;
+
+            // Which way is out
+            float nx = ox, ny = oy;
+            if (nx == 0 && ny == 0) (qx > qy ? nx : ny) = 1;
+            float nl = std::sqrt(nx * nx + ny * ny);
+            nx = std::copysign(nx / nl, px), ny = std::copysign(ny / nl, py);
+
+            float u = std::clamp(1 - depth / rim, 0.0f, 1.0f);
+            float shift = bend * u * u * u;  // strongest right at the edge
+            uint32_t p = Sample(bg.px.data(), bg.w, bg.h, x + offX + 0.5f - nx * shift, y + offY + 0.5f - ny * shift);
+
+            float cr = (p >> 16) & 255, cg = (p >> 8) & 255, cb = p & 255;
+            // A thin lit edge, bright top left and bottom right
+            float edge = std::clamp(1.5f * k - depth, 0.0f, 1.0f) * light *
+                         (0.35f + 0.65f * std::fabs(nx + ny) * 0.707f);
+            auto tone = [&](float c) { return c + (255 - c) * edge; };
+            uint32_t a8 = (uint32_t)(cover * 255);
+            out.px[(size_t)y * out.w + x] = (a8 << 24) | ((uint32_t)(tone(cr) * cover) << 16) |
+                                            ((uint32_t)(tone(cg) * cover) << 8) |
+                                            (uint32_t)(tone(cb) * cover);
+        }
+    }
+}
+
+// The tiles are drawn in horizontal bands, one per processor core
+struct Job {
+    Dib* out;
+    const Frame* bg;
+    const std::vector<Tile>* tiles;
+    int offX, offY, shiftX, shiftY, bands;
+    float k, alpha;
+    std::atomic<int> next{0};
+
+    void Run() {
+        for (int band; (band = next++) < bands;) {
+            int from = out->h * band / bands, to = out->h * (band + 1) / bands;
+            memset(out->px + (size_t)from * out->w, 0, (size_t)(to - from) * out->w * 4);
+            for (Tile t : *tiles) {
+                t.x += shiftX, t.y += shiftY;
+                DrawTile(*out, *bg, offX, offY, t, k, alpha, from, to);
+            }
+        }
+    }
+};
+
+void CALLBACK Band(PTP_CALLBACK_INSTANCE, void* job, PTP_WORK) {
+    ((Job*)job)->Run();
+}
+
+void DrawAll(Job& job) {
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    int helpers = std::clamp((int)si.dwNumberOfProcessors - 1, 0, 7);
+    job.bands = (helpers + 1) * 3;
+    PTP_WORK work = CreateThreadpoolWork(Band, &job, nullptr);
+    for (int i = 0; work && i < helpers; i++) SubmitThreadpoolWork(work);
+    job.Run();
+    if (work) {
+        WaitForThreadpoolWorkCallbacks(work, FALSE);
+        CloseThreadpoolWork(work);
+    }
+}
+
+// The theme writes the tiles into the window title: ...|CCG|opacity|x,y,w,h,r;...
+// CCG = live screen behind it, CCD = desktop widget
+bool ReadTitle(HWND w, float k, float& alpha, std::vector<Tile>& tiles, WCHAR* text) {
+    if (!InternalGetWindowText(w, text, 8192)) return false;
+    WCHAR* s = wcsstr(text, L"|CCG|");
+    if (!s) s = wcsstr(text, L"|CCD|");
+    if (!s) return false;
+    s += 5;
+    alpha = std::clamp(wcstol(s, &s, 10) / 100.0f, 0.0f, 1.0f);
+    tiles.clear();
+    while (*s == L'|' || *s == L';') {
+        float v[5];
+        bool ok = true;
+        for (int i = 0; i < 5 && ok; i++) {
+            WCHAR* from = s + 1;
+            if (i && *s != L',') { ok = false; break; }
+            v[i] = (float)wcstod(from, &s) * k;
+            ok = s != from;
+        }
+        if (!ok) break;
+        tiles.push_back({v[0], v[1], v[2], v[3], v[4]});
+    }
+    return true;
+}
+
+// Keeps sent messages flowing while waiting, so the other thread can't get stuck on us
+void WaitPumping(HANDLE h) {
+    while (MsgWaitForMultipleObjects(1, &h, FALSE, INFINITE, QS_SENDMESSAGE) == WAIT_OBJECT_0 + 1) {
+        MSG msg;
+        PeekMessageW(&msg, nullptr, 0, 0, PM_NOREMOVE);
+    }
+}
+
+// Takes and blurs the background of one window, so drawing never waits for it
+struct Source {
+    HWND panel = nullptr, glass = nullptr;
+    bool desktop = false;
+    std::atomic<bool> quit{false}, frozen{false};
+    std::atomic<ULONGLONG> movedAt{0};
+    HANDLE kick = nullptr, thread = nullptr;
+    SRWLOCK lock = SRWLOCK_INIT;
+    std::shared_ptr<const Frame> latest;
+
+    std::shared_ptr<const Frame> Get() {
+        AcquireSRWLockShared(&lock);
+        auto f = latest;
+        ReleaseSRWLockShared(&lock);
+        return f;
+    }
+
+    void Run() {
+        Dib screen;
+        std::vector<uint32_t> before;
+        RECT taken{};
+        ULONGLONG bareAt = 0;
+        bool wasBare = false;
+        while (!quit) {
+            ULONGLONG start = GetTickCount64();
+            DWORD wait = desktop ? 100 : 1000u / g_set.fps;
+            bool live = !desktop && g_set.live && !frozen;
+
+            RECT wr;
+            GetWindowRect(panel, &wr);
+            float k = GetDpiForWindow(panel) / 96.0f;
+            int blur = (int)(g_set.blur * k), pad = blur * 2 + (int)(g_set.depth * k);
+            int ww = wr.right - wr.left, wh = wr.bottom - wr.top;
+            RECT area{wr.left - pad, wr.top - pad, wr.right + pad, wr.bottom + pad};
+            // Extra height, so a growing panel already has its background
+            if (!desktop) area.bottom += (int)(320 * k);
+            // The picture no longer covers the window (the extra height is spare)
+            bool moved = desktop ? !EqualRect(&area, &taken)
+                                 : area.left != taken.left || area.right != taken.right || area.top != taken.top ||
+                                       area.bottom - (int)(320 * k) > taken.bottom;
+            // Screenshots stall the screen, so none while the tiles are moving
+            bool take = moved || (live && start - movedAt > 150);
+
+            if (desktop) {
+                // Only take a picture when nothing covers the widget
+                auto bare = [&](int fx, int fy) {
+                    POINT at{wr.left + ww * fx / 4, wr.top + wh * fy / 4};
+                    return GetAncestor(WindowFromPoint(at), GA_ROOT) == panel;
+                };
+                bool now = bare(2, 2) && bare(1, 1) && bare(3, 1) && bare(1, 3) && bare(3, 3);
+                if (now && !wasBare) bareAt = start;
+                wasBare = now;
+                // Fast just after uncovering, as the minimize animation is still running
+                bool fresh = start - bareAt < 1200;
+                if (fresh) wait = 80;
+                take = now;
+                if (now && !fresh && !moved) wait = 500;
+            }
+
+            int sw = area.right - area.left, sh = area.bottom - area.top;
+            if (take && sw > 3 && sh > 3 && screen.Size(sw, sh)) {
+                // Live panels are already left out of screenshots; others hide for a moment
+                if (!live) {
+                    SetWindowDisplayAffinity(panel, WDA_EXCLUDEFROMCAPTURE);
+                    SetWindowDisplayAffinity(glass, WDA_EXCLUDEFROMCAPTURE);
+                    DwmFlush();
+                }
+                HDC desk = GetDC(nullptr);
+                BitBlt(screen.dc, 0, 0, sw, sh, desk, area.left, area.top, SRCCOPY);
+                ReleaseDC(nullptr, desk);
+                if (!live) {
+                    SetWindowDisplayAffinity(panel, WDA_NONE);
+                    SetWindowDisplayAffinity(glass, WDA_NONE);
+                }
+                GdiFlush();
+                size_t count = (size_t)sw * sh;
+                // Blurring is the slow part: skip it when nothing behind has changed
+                if (moved || before.size() != count || memcmp(before.data(), screen.px, count * 4)) {
+                    before.assign(screen.px, screen.px + count);
+                    auto f = Prepare(screen.px, area, blur);
+                    AcquireSRWLockExclusive(&lock);
+                    latest = f;
+                    ReleaseSRWLockExclusive(&lock);
+                    SetEvent(g_wake);
+                }
+                taken = area;
+            }
+            DWORD spent = (DWORD)(GetTickCount64() - start);
+            WaitForSingleObject(kick, spent < wait ? wait - spent : 1);
+        }
+        screen.Free();
+    }
+
+    static DWORD WINAPI Start(void* self) {
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        ((Source*)self)->Run();
+        return 0;
+    }
+};
+
+// Everything that belongs to one YASB window with glass behind it
+struct Panel {
+    HWND panel = nullptr, glass = nullptr;
+    bool desktop = false, shown = false, dirty = false;
+    Source source;
+    Dib out;
+    std::shared_ptr<const Frame> frame;
+    std::vector<Tile> tiles;
+    std::vector<WCHAR> title = std::vector<WCHAR>(8192), lastTitle = std::vector<WCHAR>(8192);
+    RECT lastRect{}, wr{};
+
+    bool Begin() {
+        source.panel = panel, source.glass = glass, source.desktop = desktop;
+        source.kick = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+        source.thread = CreateThread(nullptr, 0, Source::Start, &source, 0, nullptr);
+        return source.thread != nullptr;
+    }
+    void Hide() {
+        if (shown) ShowWindow(glass, SW_HIDE);
+        shown = false;
+        dirty = false;
+    }
+    void Close() {
+        source.quit = true;
+        SetEvent(source.kick);
+        if (source.thread) {
+            WaitPumping(source.thread);
+            CloseHandle(source.thread);
+        }
+        CloseHandle(source.kick);
+        if (!desktop && IsWindow(panel)) SetWindowDisplayAffinity(panel, WDA_NONE);
+        DestroyWindow(glass);
+        out.Free();
+    }
+
+    // Draws into the off-screen picture; Present puts it on screen
+    void Draw() {
+        POINT origin{0, 0};
+        GetWindowRect(panel, &wr);
+        ClientToScreen(panel, &origin);
+        float k = GetDpiForWindow(panel) / 96.0f, alpha = 0;
+        if (!ReadTitle(panel, k, alpha, tiles, title.data()) || tiles.empty()) {
+            Hide();
+            lastTitle[0] = 0;
+            return;
+        }
+        bool moved = wcscmp(title.data(), lastTitle.data()) != 0 || !EqualRect(&wr, &lastRect);
+        if (!EqualRect(&wr, &lastRect)) SetEvent(source.kick);
+        if (moved) source.movedAt = GetTickCount64();
+        wcscpy(lastTitle.data(), title.data());
+        lastRect = wr;
+
+        auto next = source.Get();
+        if (!next) return;
+        if (!moved && shown && next == frame) return;
+        frame = next;
+
+        int ww = wr.right - wr.left, wh = wr.bottom - wr.top;
+        if (!out.Size(ww, wh)) return;
+        Job job{&out, frame.get(), &tiles,
+                (int)(wr.left - frame->rc.left), (int)(wr.top - frame->rc.top),
+                (int)(origin.x - wr.left), (int)(origin.y - wr.top), 1, k, alpha};
+        DrawAll(job);
+        dirty = true;
+    }
+
+    void Present() {
+        if (dirty) {
+            POINT dst{wr.left, wr.top}, src{0, 0};
+            SIZE size{out.w, out.h};
+            BLENDFUNCTION bf{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+            UpdateLayeredWindow(glass, nullptr, &dst, &size, out.dc, &src, 0, &bf, ULW_ALPHA);
+        } else if (!shown) {
+            return;
+        }
+        // The glass stays directly under its window
+        if (dirty || GetWindow(panel, GW_HWNDNEXT) != glass) {
+            SetWindowPos(glass, panel, 0, 0, 0, 0,
+                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            shown = true;
+        }
+        dirty = false;
+    }
+};
+
+BOOL CALLBACK FindPanels(HWND w, LPARAM l) {
+    DWORD pid = 0;
+    GetWindowThreadProcessId(w, &pid);
+    if (pid != GetCurrentProcessId() || !IsWindowVisible(w)) return TRUE;
+    WCHAR text[64];
+    if (InternalGetWindowText(w, text, 64) && (wcsstr(text, L"|CCG|") || wcsstr(text, L"|CCD|")))
+        ((std::vector<HWND>*)l)->push_back(w);
+    return TRUE;
+}
+
+DWORD WINAPI Worker(void*) {
+    SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+    WNDCLASSW wc{};
+    wc.lpfnWndProc = DefWindowProcW;
+    wc.hInstance = GetModuleHandleW(nullptr);
+    wc.lpszClassName = L"YasbLiquidGlass";
+    RegisterClassW(&wc);
+
+    std::vector<Panel*> panels;
+    bool frozen = false, keyWas = false;
+    ULONGLONG searchedAt = 0;
+
+    auto closeAll = [&] {
+        for (Panel* p : panels) { p->Close(); delete p; }
+        panels.clear();
+    };
+
+    while (!g_stop) {
+        MSG msg;
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&msg);
+        if (g_reload.exchange(false)) { closeAll(); LoadSettings(); }
+        ULONGLONG tick = GetTickCount64();
+
+        auto down = [](int key) { return (GetAsyncKeyState(key) & 0x8000) != 0; };
+        bool key = down('G') && down(VK_CONTROL) && down(VK_SHIFT) && (down(VK_LWIN) || down(VK_RWIN));
+        if (key && !keyWas) {
+            frozen = !frozen;
+            for (Panel* p : panels) {
+                if (p->desktop) continue;
+                p->source.frozen = frozen;
+                DWORD affinity = frozen ? WDA_NONE : WDA_EXCLUDEFROMCAPTURE;
+                SetWindowDisplayAffinity(p->panel, affinity);
+                SetWindowDisplayAffinity(p->glass, affinity);
+                SetEvent(p->source.kick);
+            }
+            DwmFlush();
+        }
+        keyWas = key;
+
+        // Drop closed windows
+        for (size_t i = 0; i < panels.size();) {
+            if (IsWindow(panels[i]->panel) && IsWindowVisible(panels[i]->panel)) { i++; continue; }
+            panels[i]->Close();
+            delete panels[i];
+            panels.erase(panels.begin() + i);
+        }
+
+        // Look for new ones
+        if (tick - searchedAt > 15) {
+            searchedAt = tick;
+            std::vector<HWND> found;
+            EnumWindows(FindPanels, (LPARAM)&found);
+            for (HWND w : found) {
+                bool known = false;
+                for (Panel* p : panels) known = known || p->panel == w;
+                if (known) continue;
+                Panel* p = new Panel;
+                p->panel = w;
+                WCHAR text[64];
+                InternalGetWindowText(w, text, 64);
+                p->desktop = wcsstr(text, L"|CCD|") != nullptr;
+                p->glass = CreateWindowExW(
+                    WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                    wc.lpszClassName, L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, wc.hInstance, nullptr);
+                if (!p->glass) { delete p; continue; }
+                // Live windows stay out of the picture, or the glass bends itself
+                if (!p->desktop && !frozen) {
+                    SetWindowDisplayAffinity(w, WDA_EXCLUDEFROMCAPTURE);
+                    SetWindowDisplayAffinity(p->glass, WDA_EXCLUDEFROMCAPTURE);
+                    DwmFlush();
+                }
+                p->source.frozen = frozen;
+                if (!p->Begin()) { p->Close(); delete p; continue; }
+                panels.push_back(p);
+            }
+        }
+
+        for (Panel* p : panels) p->Draw();
+        for (Panel* p : panels) p->Present();
+
+        // Wakes the moment the tiles or a background change
+        MsgWaitForMultipleObjects(1, &g_wake, FALSE, panels.empty() ? 15 : 8, QS_ALLINPUT);
+    }
+
+    closeAll();
+    UnregisterClassW(wc.lpszClassName, wc.hInstance);
+    return 0;
+}
+
+decltype(&SetWindowTextW) SetWindowTextW_orig;
+BOOL WINAPI SetWindowTextW_hook(HWND w, LPCWSTR text) {
+    BOOL ok = SetWindowTextW_orig(w, text);
+    if (text && wcsstr(text, L"|CC")) SetEvent(g_wake);
+    return ok;
+}
+
+BOOL Wh_ModInit() {
+    LoadSettings();
+    g_wake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    Wh_SetFunctionHook((void*)SetWindowTextW, (void*)SetWindowTextW_hook, (void**)&SetWindowTextW_orig);
+    g_thread = CreateThread(nullptr, 0, Worker, nullptr, 0, nullptr);
+    return g_thread != nullptr;
+}
+
+void Wh_ModSettingsChanged() {
+    g_reload = true;
+}
+
+void Wh_ModUninit() {
+    g_stop = true;
+    WaitForSingleObject(g_thread, INFINITE);
+    CloseHandle(g_thread);
+    CloseHandle(g_wake);
+}
